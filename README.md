@@ -61,3 +61,9 @@ It is a tradeoff (confidence versus speed), not a free win.
 | 16.4% | 77.4% | 39/39 |
 | 18.3% (your Docker) | 73.8% | 130/130 |
 | 30.3% | 62.1% | 131/131 |
+
+## Credits & AI-Tools Disclosure
+
+- **Author:** Harshit (`Harshit-it25/TrueSignal`), built as an OpenTelemetry LLM/RAG observability spike.
+- **Open-Source Stack:** FastAPI, OpenTelemetry Python SDK & OpenTelemetry Collector Contrib (`0.116.1`), Prometheus (`v2.55.1`), Grafana Tempo (`2.6.1`), Grafana Loki (`3.3.2`), and Grafana (`11.4.0`).
+- **AI-Tools Disclosure:** AI coding assistance was used to help draft configuration files, instrumentation boilerplate, documentation, and verification scripts; all stack runs, fault injections, tail-sampling measurements, unit tests, and alert verifications were executed and observed directly on WSL2 Docker.
