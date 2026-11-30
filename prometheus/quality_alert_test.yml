@@ -1,0 +1,38 @@
+evaluation_interval: 15s
+rule_files:
+- quality_alert.rules.yml
+tests:
+- alert_rule_test:
+  - alertname: QualitySignificantlyDegraded
+    eval_time: 15m
+    exp_alerts: []
+  input_series:
+  - series: llm_eval_checks_total{prompt_version="v1"}
+    values: 0+2x80
+  - series: llm_eval_passes_total{prompt_version="v1"}
+    values: 0+2x80
+  interval: 15s
+  name: 'healthy: all checks pass'
+- alert_rule_test:
+  - alertname: QualitySignificantlyDegraded
+    eval_time: 18m
+    exp_alerts:
+    - exp_labels: {}
+  input_series:
+  - series: llm_eval_checks_total{prompt_version="v1"}
+    values: 0+2x80
+  - series: llm_eval_passes_total{prompt_version="v1"}
+    values: 0+2x20 40x60
+  interval: 15s
+  name: 'fault: passes stop increasing'
+- alert_rule_test:
+  - alertname: QualitySignificantlyDegraded
+    eval_time: 15m
+    exp_alerts: []
+  input_series:
+  - series: llm_eval_checks_total{prompt_version="v1"}
+    values: 0+0.1x80
+  - series: llm_eval_passes_total{prompt_version="v1"}
+    values: '0x80'
+  interval: 15s
+  name: 'low traffic: 2 checks in 5 min, all failing -> no alert (needs 10)'

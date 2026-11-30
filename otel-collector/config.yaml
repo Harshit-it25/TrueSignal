@@ -1,0 +1,37 @@
+receivers:
+  otlp:
+    protocols:
+      grpc: {endpoint: 0.0.0.0:4317}
+processors:
+  batch: {}
+  # Pillar A: decide after the trace ends. The policies read signals set in-app; the
+  # fault.manifested label is ground truth for measurement only and is never used here.
+  tail_sampling:
+    decision_wait: 5s
+    num_traces: 10000
+    policies:
+      - {name: errors, type: status_code, status_code: {status_codes: [ERROR]}}
+      - {name: slow, type: latency, latency: {threshold_ms: 1000}}
+      - {name: low-quality, type: numeric_attribute, numeric_attribute: {key: quality.score_pct, min_value: 0, max_value: 30}}
+      - {name: token-heavy, type: numeric_attribute, numeric_attribute: {key: gen_ai.usage.output_tokens, min_value: 200, max_value: 1000000}}
+      - {name: baseline-sample, type: probabilistic, probabilistic: {sampling_percentage: 5}}
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls: {insecure: true}
+  prometheusremotewrite:
+    endpoint: http://prometheus:9090/api/v1/write
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+  file/all:
+    path: /data/all.jsonl
+  file/kept:
+    path: /data/kept.jsonl
+service:
+  pipelines:
+    # every trace, written to a file only so we can measure what sampling saves
+    traces/all:     {receivers: [otlp], processors: [batch], exporters: [file/all]}
+    # what is actually stored in Tempo
+    traces/sampled: {receivers: [otlp], processors: [tail_sampling, batch], exporters: [otlp/tempo, file/kept]}
+    metrics: {receivers: [otlp], processors: [batch], exporters: [prometheusremotewrite]}
+    logs:    {receivers: [otlp], processors: [batch], exporters: [otlphttp/loki]}

@@ -1,0 +1,4 @@
+fastapi==0.165.0
+uvicorn==0.55.0
+opentelemetry-sdk==1.45.2
+opentelemetry-exporter-otlp-proto-grpc==1.45.2
